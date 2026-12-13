@@ -109,7 +109,7 @@ def page(url,title,desc,body,pic=3605,kind=""):
 <link rel="canonical" href="{site+url}"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website"><meta property="og:locale" content="nl_BE"><meta property="og:site_name" content="Device Build"><meta property="og:url" content="{site+url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}">{og}<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
 <script type="application/ld+json">{json.dumps(company,ensure_ascii=False)}</script>
 <script>if(location.pathname==="/" && !matchMedia("(prefers-reduced-motion: reduce)").matches && (performance.getEntriesByType("navigation")[0]?.type==="reload" || !document.referrer.startsWith(location.origin+"/")) && !location.hash)document.documentElement.className="welcome"</script>
 <script src="/assets/site.js?v=2" defer></script></head><body class="{kind}">{intro}{header(url)}<main id="inhoud">{body}</main>{footer(url)}</body></html>""")
