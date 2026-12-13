@@ -51,44 +51,82 @@ function swipe(area,action){
     start=null;
   },{passive:true});
 }
+// The mark on the front and the photo on the reverse share a square of the same size.
+function turnLogo(){
+  const intro=$('.intro');
+  if(!intro||!root.classList.contains('welcome'))return;
+  const tile=$('.slate',intro), target=$('.plates-main');
+  const box=tile.getBoundingClientRect(), end=target.getBoundingClientRect();
+  const x=end.x+end.width/2-box.x-box.width/2, y=end.y+end.height/2-box.y-box.height/2;
+  const scale=end.width/box.width;
+  if(!tile.animate||!Number.isFinite(scale)){root.classList.remove('welcome');return}
+  const move=(u,v,r,s,z=0)=>'translate3d('+u+'px,'+v+'px,0) perspective(1200px) rotateZ('+z+'deg) rotateY('+r+'deg) scale('+s+')';
+  const action=tile.animate([
+    {transform:move(0,0,0,.84,-8),offset:0,easing:'cubic-bezier(.15,.64,.19,1)'},
+    {transform:move(0,0,0,1),offset:.32},
+    {transform:move(0,0,0,1),offset:.48,easing:'cubic-bezier(.6,.01,.29,1)'},
+    {transform:move(x*.18,y*.18,180,1.08),offset:.71,easing:'cubic-bezier(.28,.65,.16,1)'},
+    {transform:move(x,y,180,scale)}
+  ],{duration:2020,fill:'forwards'});
+  const stop=()=>{root.classList.remove('welcome');intro.remove()};
+  action.finished.then(()=>setTimeout(stop,75),stop);
+  ['wheel','touchstart','keydown','pointerdown','resize'].forEach(event=>window.addEventListener(event,stop,{passive:true,once:true}));
+}
+turnLogo();
+
 if($('.hero')){
-  const slides=$$('.slide'), controls=$$('.thumbs button'), caption=$('.caption'), play=$('.play');
-  let current=0, moving=!calm.matches, timer, serial=0;
+  const slides=$$('.slide'), controls=$$('.thumbs button'), caption=$('.caption'), play=$('.play'), frame=$('.plates-main');
+  let current=0,moving=!calm.matches,timer,serial=0;
   function schedule(){
     clearTimeout(timer);
     play.classList.toggle('stopped',!moving);
     play.setAttribute('aria-label',moving?'Diavoorstelling pauzeren':'Diavoorstelling starten');
-    if(moving&&!document.hidden) timer=setTimeout(()=>toSlide(current+1),11000);
+    if(moving&&!document.hidden)timer=setTimeout(()=>toSlide(current+1),10500);
   }
-  async function toSlide(next,user=false) {
-    if(user) moving=false;
+  async function toSlide(next,user=false){
+    if(user){moving=false;schedule()}
     const number=++serial;
     const i=(next+slides.length)%slides.length;
     const img=$('img',slides[i]);
-    if(img.dataset.src) {
+    if(img.dataset.src){
       img.loading='eager';
       if(img.dataset.srcset)img.srcset=img.dataset.srcset;
       img.src=img.dataset.src;
       delete img.dataset.src;
     }
-    try{await img.decode()} catch{}
+    try{await img.decode()}catch{}
     if(number!==serial)return;
     if(!img.naturalWidth){schedule();return}
-    current=i;
+    const old=current;
+    const keyboard=controls[i].matches(':focus-visible');
     const item=controls[i].dataset;
+    const order=controls[i].style.order;
+    controls[i].style.order=controls[old].style.order;
+    controls[old].style.order=order;
     controls.forEach((c,j)=>{
       c.setAttribute('aria-pressed',String(i===j));
       slides[j].classList.toggle('active',i===j);
     });
-    caption.href=item.link;
+    frame.href=caption.href=item.link;
+    frame.setAttribute('aria-label','Bekijk '+item.name);
     $('strong',caption).textContent=item.name;
     $('span',caption).textContent=item.loc;
     $('.number').textContent=String(i+1).padStart(2,'0');
     $('.track i').style.transform='scaleX('+((i+1)/slides.length)+')';
+    current=i;
+    if(!calm.matches&&i!==old&&controls[old].animate){
+      controls[old].animate([{opacity:.35,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:450,easing:'ease-out'});
+    }
+    if(keyboard)controls[old].focus({preventScroll:true});
     schedule();
   }
-  controls.forEach((btn,i)=>btn.addEventListener('click',()=>toSlide(i,true)));
-  swipe($('.hero'),dir=>toSlide(current+dir,true));
+  controls.forEach((btn,i)=>{
+    btn.style.order=String(i);
+    btn.addEventListener('click',()=>toSlide(i,true));
+  });
+  let swiped=0;
+  swipe(frame,dir=>{swiped=Date.now();toSlide(current+dir,true)});
+  frame.addEventListener('click',evt=>{if(Date.now()-swiped<450)evt.preventDefault()});
   document.addEventListener('visibilitychange',schedule);
   play.addEventListener('click',()=>{moving=!moving;schedule()});
   calm.addEventListener('change',()=>{if(calm.matches){moving=false;schedule()}});

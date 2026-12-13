@@ -69,12 +69,12 @@ def menu(url):
 def header(url):
  return f"""<a class="skip" href="#inhoud">Naar inhoud</a>
  <header class="mast"><div class="frame bar">{brand()}
- <nav aria-label="Hoofdnavigatie" id="nav">{menu(url)}<a class="menumob" href="/contact/">Contact</a><a class="menumob phone" href="tel:+3293295362">{icon('phone')}{tel}</a></nav>
+ <nav aria-label="Hoofdnavigatie" id="nav">{menu(url)}<a class="menumob" href="/contact/"{' aria-current="page"' if url=='/contact/' else ''}>Contact</a><a class="menumob phone" href="tel:+3293295362">{icon('phone')}{tel}</a></nav>
  <div class="actions"><a class="contactbtn" href="/contact/">{icon('phone')}Contact</a>
  <button aria-controls="nav" aria-expanded="false" aria-label="Menu openen" id="toggle"><i></i><i></i></button></div></div></header>"""
 def footer(url):
  ct='' if url=='/contact/' else f"""<section class="talk"><div class="frame">
- <h2>Plannen om te <em>bouwen?</em></h2>{button('/contact/', 'Bespreek je project','warm')}</div></section>"""
+ <h2>Bouwplannen?</h2>{button('/contact/', 'Bespreek je project','warm')}</div></section>"""
  return ct+f"""<footer><div class="frame">
  <div class="foot">
  <div>{brand()}<p>Device Build BV<br>Algemene bouwwerken in Zulte</p><a class="vat" href="{kbo}">BE 0560.690.088</a></div>
@@ -84,15 +84,22 @@ def footer(url):
  <a href="{esc(maps)}">{icon('pin')}<span>Kasteelstraat 27<br>9870 Olsene (Zulte)</span></a>
  <a href="{esc(fb)}">{icon('fb')}Facebook</a></div>
  </div><div class="base"><span>© 2026 Device Build BV</span><div>{''.join(f'<a href="{u}">{t}</a>' for u,t in links)}</div>
- <a class="made" href="https://marleo.tech/" target="_blank" rel="noopener">Gemaakt door <img src="/assets/marleo.svg" width="106" height="22" alt="Marleo Tech"></a></div></div></footer>"""
+ <a class="made" href="https://marleo.tech/" target="_blank" rel="noopener">Gemaakt door <img src="/assets/marleo.svg?v=2" width="106" height="22" alt="Marleo Tech"></a></div></div></footer>"""
 def page(url,title,desc,body,pic=3605,kind=""):
+ if '<div class="frame banner">' in body:
+  split=body.index('<div class="frame banner">')
+  end=body.index('</div></div>',split)+12
+  body='<div class="frame opening">'+body[:end]+'</div>'+body[end:]
  target=pub/(url.strip('/')+'/index.html' if url!='/' else 'index.html')
  if url=='/404.html':target=pub/'404.html'
  else: urls.append(site+url)
  target.parent.mkdir(exist_ok=True,parents=True)
  company={"@context":"https://schema.org","@type":"GeneralContractor","name":"Device Build","legalName":"Device Build BV","alternateName":"De-Vice","url":site+"/","logo":site+"/assets/logo.svg","image":site+"/beeld/3605.webp","telephone":"+3293295362","email":mail,"address":{"@type":"PostalAddress","streetAddress":"Kasteelstraat 27","postalCode":"9870","addressLocality":"Zulte","addressCountry":"BE"},"vatID":"BE0560690088","foundingDate":"2014-08-20","sameAs":[fb]}
- intro=f'<div class="intro" aria-hidden="true"><div class="panel left"><div>{mark()}{name()}</div></div><div class="panel right"><div>{mark()}{name()}</div></div></div>' if url=='/' else ''
- og=(f'<meta property="og:image" content="{site}/assets/device-build.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Device Build, bouwbedrijf in Zulte. Tuinzijde van Aula Akala.">' if url=='/' else f'<meta property="og:image" content="{site}/beeld/{pic}.webp"><meta property="og:image:alt" content="{esc(alts[str(pic)])}">')
+ intro=f"""<div class="intro" aria-hidden="true"><div class="slate">
+ <div class="front"><div>{mark()}{name()}</div></div>
+ <div class="reverse">{photo(3651,"(max-width:760px) 90vw, 55vw",True)}</div>
+ </div></div>""" if url=='/' else ''
+ og=(f'<meta property="og:image" content="{site}/assets/de-vice.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Device Build, bouwbedrijf in Zulte. Onder het gebinte van Aula Amaru.">' if url=='/' else f'<meta property="og:image" content="{site}/beeld/{pic}.webp"><meta property="og:image:alt" content="{esc(alts[str(pic)])}">')
  title=esc(title+' | Device Build')
  target.write_text(f"""<!doctype html>
 <html lang="nl-BE"><head>
@@ -101,11 +108,11 @@ def page(url,title,desc,body,pic=3605,kind=""):
 <meta name="theme-color" content="#23292b"><meta name="robots" content="noindex,follow">
 <link rel="canonical" href="{site+url}"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website"><meta property="og:locale" content="nl_BE"><meta property="og:site_name" content="Device Build"><meta property="og:url" content="{site+url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}">{og}<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=2">
 <script type="application/ld+json">{json.dumps(company,ensure_ascii=False)}</script>
-<script>if(location.pathname==="/" && !matchMedia("(prefers-reduced-motion: reduce)").matches && performance.getEntriesByType("navigation")[0]?.type==="navigate" && !document.referrer.startsWith(location.origin+"/"))document.documentElement.className="welcome"</script>
-<script src="/assets/site.js" defer></script></head><body class="{kind}">{intro}{header(url)}<main id="inhoud">{body}</main>{footer(url)}</body></html>""")
+<script>if(location.pathname==="/" && !matchMedia("(prefers-reduced-motion: reduce)").matches && (performance.getEntriesByType("navigation")[0]?.type==="reload" || !document.referrer.startsWith(location.origin+"/")) && !location.hash)document.documentElement.className="welcome"</script>
+<script src="/assets/site.js?v=2" defer></script></head><body class="{kind}">{intro}{header(url)}<main id="inhoud">{body}</main>{footer(url)}</body></html>""")
 def card(p):
  labels=' '.join(S[i][0] for i in p['types'])
  subtitle=p['place'] or S[p['types'][0]][1]
@@ -113,49 +120,52 @@ def card(p):
 def work(plist,cl=''):
  return f'<div class="works {cl}">'+''.join(map(card,plist))+'</div>'
 def quote():
- return f"""<figure class="voice"><div class="frame"><div class="commas">“</div><blockquote>Dank aan Cederik Declercq van Device Build voor de totale ombouw tot uitvaartcentrum.</blockquote><figcaption><a href="{quote_source}" target="_blank" rel="noopener">Van den Abeele Uitvaart</a><span>Aula Akala, Nazareth</span></figcaption></div></figure>"""
+ return f"""<figure class="voice"><div class="frame"><div class="seal">{mark()}</div><blockquote>Dank aan Cederik Declercq van Device Build voor de totale ombouw tot uitvaartcentrum.</blockquote><figcaption><a href="{quote_source}" target="_blank" rel="noopener">Van den Abeele Uitvaart</a><span>Aula Akala, Nazareth</span></figcaption></div></figure>"""
 def compare(before,after):
  return f"""<div class="compare"><div class="comparepane">{photo(after,"(max-width: 760px) 100vw, 65vw")}{photo(before,"(max-width: 760px) 100vw, 65vw",css="before")}
  <span class="lever"><span></span></span><span class="then">Voor</span><span class="now">Na</span>
  <input aria-label="Schuif om de werf en het resultaat te vergelijken" type="range" min="0" max="100" value="44"></div></div>"""
-def servicelist():
- return f"""<div class="service-list">{''.join(f'<a href="/diensten/{id}/">{icon(id)}<div><h3>{title}</h3><p>{desc}</p></div></a>' for id,title,desc,*_ in S)}</div>"""
-def hero():
- feat=[P[i] for i in (0,3,1,2)]
- slides=''.join(f'<div class="slide{" active" if i==0 else ""}">{photo(p["cover"],"max(100vw, 134svh)",not i,defer=bool(i))}</div>' for i,p in enumerate(feat))
+def showcase():
+ feat=[P[i] for i in (3,0,1,2)]
+ slides=''.join(f'<div class="slide{" active" if i==0 else ""}">{photo(p["cover"],"(max-width:760px) 90vw, 55vw",not i,defer=bool(i))}</div>' for i,p in enumerate(feat))
  controls=''.join(f'<button aria-label="Toon {p["name"]}" aria-pressed="{"false" if i else "true"}" data-link="{entry(p)}" data-name="{p["name"]}" data-loc="{p["place"] or "Nieuwbouw"}">{photo(p["cover"],small=True)}</button>' for i,p in enumerate(feat))
+ return f"""<div class="showcase">
+ <div class="plates">
+ <a class="plates-main" href="{entry(feat[0])}" aria-label="Bekijk Aula Amaru"><div class="slides" aria-hidden="true">{slides}</div><span class="look">Bekijk project</span></a>
+ <div class="thumbs" role="group" aria-label="Andere projecten">{controls}</div></div>
+ <div class="legend">
+ <a href="{entry(feat[0])}" class="caption"><strong>Aula Amaru</strong><span>Astene</span></a>
+ <div class="progress"><span class="number">01</span><span class="track"><i></i></span><span>04</span><button aria-label="Diavoorstelling pauzeren" class="play"><i></i></button></div>
+ </div></div>"""
+def hero():
  return f"""<section class="hero" aria-label="Uitgelichte projecten">
- <div class="slides" aria-hidden="true">{slides}</div>
  <div class="frame stage">
  <div class="statement">
- {tag("Algemene bouwwerken · Zulte")}
- <h1>Bouwen met<br><em>karakter.</em></h1>
- <div class="ctas">{button('/projecten/','Bekijk projecten','light')}<a class="under" href="/diensten/">Onze diensten</a></div>
- </div>
- <div class="hero-end">
- <div class="progress"><span class="number">01</span><span class="track"><i></i></span><span>04</span><button aria-label="Diavoorstelling pauzeren" class="play"><i></i></button></div>
- <div class="showcase"><a href="{entry(feat[0])}" class="caption"><strong>Aula Akala</strong><span>Nazareth</span></a><div class="thumbs">{controls}</div></div>
- </div></div></section>"""
+ <div class="linework" aria-hidden="true">{mark()}</div>
+ <h1>Nieuwbouw<br><em>&amp; renovatie</em></h1>
+ <p>Van ruwbouw tot interieur. Device Build bouwt en verbouwt woningen en bedrijfsruimtes in en rond Zulte.</p>
+ <div class="ctas">{button('/projecten/',icon('gallery')+'Onze projecten','light')}<a class="under" href="/diensten/">Onze diensten</a></div>
+ </div>{showcase()}</div></section>"""
+def services_panel():
+ tiles=''.join(f'<a href="/diensten/{id}/" class="craft">{photo(n,"(max-width:700px) 50vw, 30vw")}<div>{icon(id)}<h3>{title}</h3></div></a>' for id,title,desc,n,*_ in S)
+ return f'<section class="frame section fade"><div class="crafts"><div><h2>Onze<br>diensten</h2></div>{tiles}</div></section>'
 def home():
- return hero()+f"""
- <section class="frame section dual fade"><div>{tag('Device Build')}<h2>Van de eerste steen<br>tot het <em>interieur.</em></h2>
- <p class="lead">We bouwen en verbouwen woningen en bedrijfsruimtes vanuit Olsene, bij Zulte. We verzorgen ook de technieken, de binnenafwerking en de aanleg rond het gebouw.</p>
- {button('/over-ons/','Over Device Build')}</div>
- <div class="pair"><div class="crop">{photo(3651)}</div><div class="crop">{photo(3542,"30vw")}</div></div></section>
- <section class="ink"><div class="frame section dual fade"><div>{tag('Onze diensten')}<h2>Wat we <em>doen.</em></h2><div class="crop serviceview">{photo(3544)}</div></div>{servicelist()}</div></section>
- <section class="frame section fade"><div class="section-top"><div>{tag('Gerealiseerd door De-Vice')}<h2>Onze <em>projecten.</em></h2></div>{button('/projecten/','Alle projecten')}</div>
- {work([P[1],P[2],P[3],P[0]])}</section>
- <section class="sand"><div class="frame section dual feature fade"><div>{tag('Voor en na')}<h2>Aula <em>Amaru.</em></h2><p class="lead">In Astene werd een oude graanschuur een intieme afscheidsruimte. Schuif over de foto en zie hoe het dakgebinte de zaal haar vorm geeft.</p><a class="under" href="{entry(P[3])}">Bekijk de verbouwing</a></div>
- {compare(3653,3651)}</div></section>{quote()}"""
+ return hero()+services_panel()+f"""
+ <section class="sand"><div class="frame section dual feature fade"><div>{tag('Astene, Deinze')}<h2>Van graanschuur<br>tot aula</h2><p class="lead">In Aula Amaru bleven de oude bakstenen en het houten gebinte in het zicht. Schuif over de foto om de ruimte tijdens en na de werken te bekijken.</p><a class="under" href="{entry(P[3])}">Bekijk de verbouwing</a></div>
+ {compare(3653,3651)}</div></section>
+ <section class="frame section fade"><div class="section-top"><h2>Meer projecten</h2>{button('/projecten/',icon('gallery')+'Alle projecten')}</div>
+ {work([P[1],P[2],P[0]],'selected')}</section>
+ <section class="ink"><div class="frame section dual story fade"><div class="crop">{photo(3637)}</div><div>{tag('Sinds 2014')}<h2>De-Vice uit Olsene</h2><p class="lead">Van een woning in rode baksteen tot een vroegere dancing die een nieuwe bestemming krijgt. Vanuit Olsene werkt Cederik Declercq voor gezinnen en ondernemers in de streek rond Zulte en Deinze.</p>{button('/over-ons/','Over Device Build','light')}</div></div></section>
+ {quote()}"""
 page('/','Algemene bouwwerken in Zulte','Nieuwbouw, renovatie, interieur, technieken en buitenaanleg in en rond Zulte. Ontdek de werven en afgewerkte projecten van Device Build.',home(),kind='home')
 def top(mini,title,intro='',back=None):
  start=tag(mini) if not back else tag(f'<a href="{back}">{mini}</a>')
  return f'<div class="frame top">{start}<div class="section-top"><h1>{title}</h1>'+ (f'<p class="lead">{intro}</p>' if intro else '')+'</div></div>'
 def covers(n):
- return f'<div class="frame banner"><div class="crop">{photo(n,"94vw",True)}</div></div>'
+ return f'<div class="frame banner"><div class="crop">{photo(n,"(max-width:900px) 90vw, 56vw",True)}</div></div>'
 filters='<button aria-pressed="true" data-filter="all">Alle projecten</button>'+''.join(f'<button aria-pressed="false" data-filter="{s[0]}">{s[1]}</button>' for s in S)
 page('/projecten/','Projecten en werfbeelden','Bekijk de projecten van Device Build, van nieuwbouwwoningen en bedrijfsgebouwen tot de verbouwing van Aula Akala en Orangerie Lalysse.',
- top('Portfolio','Onze <em>projecten.</em>','Van de eerste graafwerken tot de laatste lichtpunten. Open een project en volg de verschillende stappen op de werf.')+f'<section class="frame section compact"><div class="filters" role="group" aria-label="Filter op werk">{filters}</div>'+work(P)+'</section>'+quote(),3651)
+ top('Portfolio','Onze projecten','Van de eerste graafwerken tot de laatste lichtpunten. Open een project en volg de verschillende stappen op de werf.')+f'<section class="frame section compact"><div class="filters" role="group" aria-label="Filter op werk">{filters}</div>'+work(P)+'</section>'+quote(),3651)
 def lightbox():
  return f"""<dialog aria-label="Fotogalerij" id="viewer"><div class="viewerframe"><button id="leave" aria-label="Sluiten">{icon('close')}</button><img id="full" alt=""><p class="phototext"></p><div><button id="prev">Vorige</button><div class="count" aria-live="polite"></div><button id="next">Volgende</button></div></div></dialog>"""
 def group(name,ids):
@@ -170,10 +180,10 @@ for i,p in enumerate(P):
  <section class="frame section dual bodyblock"><div>{tag(p['place'] or 'Project in beeld')}<h2>{p['title']}</h2><button class="share" type="button" hidden>{icon("share")}<span aria-live="polite">Deel dit project</span></button></div><div><p class="lead">{p['text']}</p><div class="scope">{details}</div></div></section>
  {compare_block}
  <div class="frame albums">{''.join(group(n,ids) for n,ids in p['groups'])}</div>{lightbox()}"""+(quote() if not i else '')+f"""
- <div class="more"><div class="frame section"><div class="section-top"><h2>Meer <em>projecten.</em></h2>{button('/projecten/','Alle projecten')}</div>{work([P[(i+j)%len(P)] for j in [1,2]])}</div></div>"""
+ <div class="more"><div class="frame section"><div class="section-top"><h2>Meer projecten</h2>{button('/projecten/','Alle projecten')}</div>{work([P[(i+j)%len(P)] for j in [1,2]])}</div></div>"""
  page(entry(p),p['name']+(' in '+p['place'] if p['place'] else ''),p['lead'],body,p['cover'])
 page('/diensten/','Onze diensten','Wat doet Device Build? Ontdek de mogelijkheden voor nieuwbouw, renovatie, interieur, technieken en buitenaanleg.',
- top('Van ruwbouw tot afwerking','Onze <em>diensten.</em>','Een volledige verbouwing of één onderdeel van de werf? Ontdek welk werk je aan ons kunt toevertrouwen.')+
+ top('Van ruwbouw tot afwerking','Onze diensten','Een volledige verbouwing of één onderdeel van de werf? Ontdek welk werk je aan ons kunt toevertrouwen.')+
  '<div class="frame service-tiles section compact">'+''.join(f'<a href="/diensten/{id}/" class="tile"><div class="crop">{photo(n)}</div><div><h2>{icon(id)}{title}</h2><p>{desc}</p></div></a>' for id,title,desc,n,*_ in S)+'</div>',3544)
 for i,(id,title,desc,n,lead,items) in enumerate(S):
  parts=''.join(f'<div><h3>{name}</h3><p>{para}</p></div>' for name,para in items)
@@ -181,12 +191,12 @@ for i,(id,title,desc,n,lead,items) in enumerate(S):
  body=top('Alle diensten',title,desc,'/diensten/')+covers(n)+f"""<section class="frame section dual detail"><div>{tag('In de praktijk')}<h2>{title} bij <em>De-Vice.</em></h2><p class="lead">{lead}</p>{button('/contact/?dienst='+id,'Bespreek je plannen')}</div>
  <div class="steps">{parts}</div></section><section class="sand"><div class="frame section"><div class="section-top"><h2>Op de <em>werf.</em></h2>{button('/projecten/','Alle projecten')}</div>{work([p for p in P if i in p['types']][:2])}</div></section>"""
  page(url,title+' in Zulte',desc+' '+lead,body,n)
-page('/over-ons/','Over ons','Maak kennis met Device Build uit Olsene, bij Zulte. Sinds 2014 actief in bouw en verbouwing.',top('Sinds 2014 in Zulte','Over <em>De-Vice.</em>','Device Build is het bouwbedrijf van Cederik Declercq uit Olsene. We werken voor particulieren en ondernemingen in de streek rond Zulte en Deinze.')+covers(3637)+f"""
+page('/over-ons/','Over ons','Maak kennis met Device Build uit Olsene, bij Zulte. Sinds 2014 actief in bouw en verbouwing.',top('Sinds 2014 in Zulte','Over De-Vice','Device Build is het bouwbedrijf van Cederik Declercq uit Olsene. We werken voor particulieren en ondernemingen in de streek rond Zulte en Deinze.')+covers(3637)+f"""
  <section class="frame section dual detail"><div>{tag('Onze werkwijze')}<h2>Hoe we <em>werken.</em></h2><p class="lead">De juiste plek voor een lichtpunt bepaal je vaak al voor er een plafond hangt. Daarom bekijken we de ruwbouw, technieken en inrichting samen.</p>{button('/diensten/','Onze diensten')}</div>
  <div class="steps"><div><h3>Je plannen</h3><p>Vertel ons over je gebouw, de ligging en wat je wilt veranderen. Een schets, een bestaand plan of enkele foto’s helpen bij dat eerste gesprek.</p></div><div><h3>De voorbereiding</h3><p>We bespreken welke werken je aan ons wilt toevertrouwen, wat er op de werf nodig is en hoe de verschillende stappen op elkaar aansluiten.</p></div><div><h3>De uitvoering</h3><p>Van de eerste doorvoeren voor leidingen tot het plaatsen van de verlichting werken we de afgesproken onderdelen af. Bij de oplevering lopen we die samen na.</p></div></div></section>
  <section class="sand"><div class="frame section dual feature"><div>{tag('Uitgelicht')}<h2>Een nieuwe <em>bestemming.</em></h2><p class="lead">In Nazareth werd de voormalige dancing Bel-Air omgebouwd tot Aula Akala. De foto’s tonen de oorspronkelijke dansvloer, de nieuwe indeling en het resultaat.</p><a class="under" href="{entry(P[0])}">Ontdek Aula Akala</a></div><div class="crop">{photo(3604)}</div></div></section>{quote()}""",3637)
 contactlinks=f"""<div class="reach"><a href="tel:+3293295362">{icon('phone')}{tel}</a><a href="mailto:{mail}">{icon('email')}{mail}</a><a href="{esc(maps)}">{icon('pin')}<span>Kasteelstraat 27, 9870 Olsene (Zulte)<small>Open in Google Maps</small></span></a><a href="{esc(fb)}">{icon('fb')}De-Vice op Facebook</a></div>"""
-page('/contact/','Contact','Bespreek je bouwplannen met Device Build in Zulte. Bel 09 329 53 62 of mail naar info@devicebuild.be.',top('Contact','Vertel ons over <em>je project.</em>')+f"""
+page('/contact/','Contact','Bespreek je bouwplannen met Device Build in Zulte. Bel 09 329 53 62 of mail naar info@devicebuild.be.',top('Contact','Vertel ons over je project')+f"""
  <div class="frame section compact dual contact"><div><p class="lead">Heb je al een plan of enkele foto’s van de huidige situatie? Voeg ze gerust toe aan je e-mail. Vermeld ook de gemeente waar je wilt bouwen of verbouwen.</p>{contactlinks}</div>
  <form id="request" action="mailto:{mail}" enctype="text/plain" method="post">
  <h2>Stel je e-mail op</h2><label>Je naam<input name="naam" autocomplete="name" maxlength="100" required></label>
