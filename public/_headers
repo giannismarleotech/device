@@ -1,0 +1,11 @@
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex, follow
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; form-action 'self' mailto:; style-src 'self' 'unsafe-inline'; img-src 'self' data:
+/beeld/*
+  Cache-Control: public, max-age=604800
+/assets/*.woff2
+  Cache-Control: public, max-age=2592000
