@@ -109,7 +109,7 @@ def page(url,title,desc,body,pic=3605,kind=""):
 <link rel="canonical" href="{site+url}"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website"><meta property="og:locale" content="nl_BE"><meta property="og:site_name" content="Device Build"><meta property="og:url" content="{site+url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}">{og}<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=3">
+<link rel="stylesheet" href="/assets/style.css?v=4">
 <script type="application/ld+json">{json.dumps(company,ensure_ascii=False)}</script>
 <script>if(location.pathname==="/" && !matchMedia("(prefers-reduced-motion: reduce)").matches && (performance.getEntriesByType("navigation")[0]?.type==="reload" || !document.referrer.startsWith(location.origin+"/")) && !location.hash)document.documentElement.className="welcome"</script>
 <script src="/assets/site.js?v=2" defer></script></head><body class="{kind}">{intro}{header(url)}<main id="inhoud">{body}</main>{footer(url)}</body></html>""")
@@ -148,10 +148,10 @@ def hero():
  </div>{showcase()}</div></section>"""
 def services_panel():
  tiles=''.join(f'<a href="/diensten/{id}/" class="craft">{photo(n,"(max-width:700px) 50vw, 30vw")}<div>{icon(id)}<h3>{title}</h3></div></a>' for id,title,desc,n,*_ in S)
- return f'<section class="frame section fade"><div class="crafts"><div><h2>Onze<br>diensten</h2></div>{tiles}</div></section>'
+ return f'<section class="frame section fade"><div class="crafts"><div><h2>Onze<br> diensten</h2></div>{tiles}</div></section>'
 def home():
  return hero()+services_panel()+f"""
- <section class="sand"><div class="frame section dual feature fade"><div>{tag('Astene, Deinze')}<h2>Van graanschuur<br>tot aula</h2><p class="lead">In Aula Amaru bleven de oude bakstenen en het houten gebinte in het zicht. Schuif over de foto om de ruimte tijdens en na de werken te bekijken.</p><a class="under" href="{entry(P[3])}">Bekijk de verbouwing</a></div>
+ <section class="sand"><div class="frame section dual feature fade"><div>{tag('Astene, Deinze')}<h2>Van graanschuur<br> tot aula</h2><p class="lead">In Aula Amaru bleven de oude bakstenen en het houten gebinte in het zicht. Schuif over de foto om de ruimte tijdens en na de werken te bekijken.</p><a class="under" href="{entry(P[3])}">Bekijk de verbouwing</a></div>
  {compare(3653,3651)}</div></section>
  <section class="frame section fade"><div class="section-top"><h2>Meer projecten</h2>{button('/projecten/',icon('gallery')+'Alle projecten')}</div>
  {work([P[1],P[2],P[0]],'selected')}</section>
@@ -188,7 +188,7 @@ page('/diensten/','Onze diensten','Wat doet Device Build? Ontdek de mogelijkhede
 for i,(id,title,desc,n,lead,items) in enumerate(S):
  parts=''.join(f'<div><h3>{name}</h3><p>{para}</p></div>' for name,para in items)
  url='/diensten/'+id+'/'
- body=top('Alle diensten',title,desc,'/diensten/')+covers(n)+f"""<section class="frame section dual detail"><div>{tag('In de praktijk')}<h2>{title} bij <em>De-Vice.</em></h2><p class="lead">{lead}</p>{button('/contact/?dienst='+id,'Bespreek je plannen')}</div>
+ body=top('Alle diensten',title,desc,'/diensten/')+covers(n)+f"""<section class="frame section dual detail"><div>{tag('In de praktijk')}<h2>{title} bij <em>De‑Vice.</em></h2><p class="lead">{lead}</p>{button('/contact/?dienst='+id,'Bespreek je plannen')}</div>
  <div class="steps">{parts}</div></section><section class="sand"><div class="frame section"><div class="section-top"><h2>Op de <em>werf.</em></h2>{button('/projecten/','Alle projecten')}</div>{work([p for p in P if i in p['types']][:2])}</div></section>"""
  page(url,title+' in Zulte',desc+' '+lead,body,n)
 page('/over-ons/','Over ons','Maak kennis met Device Build uit Olsene, bij Zulte. Sinds 2014 actief in bouw en verbouwing.',top('Sinds 2014 in Zulte','Over De-Vice','Device Build is het bouwbedrijf van Cederik Declercq uit Olsene. We werken voor particulieren en ondernemingen in de streek rond Zulte en Deinze.')+covers(3637)+f"""
